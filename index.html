@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>NODE NAVIGATOR // CIRCUIT REPAIR // HUMAN VS AGI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Top Central Telemetry & Session Control Header -->
+    <header class="hud-header">
+      <div class="hud-brand">
+        <span class="brand-icon">⚡</span>
+        <div class="brand-text">
+          <span class="brand-title">NODE NAVIGATOR</span>
+          <span class="brand-subtitle">CIRCUIT REPAIR // HUMAN VS AGI</span>
+        </div>
+      </div>
+
+      <!-- Center Radial Timer & Match Seed Controls -->
+      <div class="hud-center">
+        <div class="timer-container">
+          <svg class="timer-svg" viewBox="0 0 100 100">
+            <circle class="timer-bg" cx="50" cy="50" r="44"></circle>
+            <circle class="timer-progress" id="timer-ring" cx="50" cy="50" r="44"></circle>
+          </svg>
+          <div class="timer-text-wrap">
+            <span class="timer-seconds" id="timer-display">120</span>
+            <span class="timer-unit">SEC</span>
+          </div>
+        </div>
+        <div class="match-seed-badge" id="seed-badge">SEED: #84920</div>
+      </div>
+
+      <!-- Right Actions & Setup Drawer Button -->
+      <div class="hud-actions">
+        <button id="btn-setup" class="btn btn-secondary" title="Match Setup & Parameters">
+          ⚙ SETUP
+        </button>
+
+        <button id="btn-start" class="btn btn-primary">
+          <span class="btn-icon">▶</span> START MATCH
+        </button>
+
+        <button id="btn-audio" class="btn btn-icon-only" title="Toggle Audio">
+          <span id="audio-icon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Side-by-Side Split Viewport -->
+    <main class="split-viewport">
+      
+      <!-- PLAYER 1 (HUMAN) SCREEN -->
+      <section class="player-panel" id="panel-p1">
+        <div class="panel-header">
+          <div class="player-identity">
+            <span class="player-tag tag-p1">P1</span>
+            <div class="player-info">
+              <h2 class="player-name">HUMAN OPERATOR</h2>
+              <span class="player-sub">Touch / Mouse / Keyboard</span>
+            </div>
+          </div>
+
+          <!-- Integrated Header Center Status (Eliminating Top Canvas Overlay Collision) -->
+          <div class="header-center-status">
+            <div class="level-indicator" id="p1-level-tag">STAGE 01 // PCB #84920</div>
+            <div class="status-pulse-bar">
+              <span class="pulse-label">INTEGRITY</span>
+              <div class="progress-track"><div class="progress-fill" id="p1-progress-fill" style="width: 0%"></div></div>
+              <span class="pulse-percent" id="p1-progress-pct">0%</span>
+            </div>
+          </div>
+
+          <div class="player-stats">
+            <div class="stat-box">
+              <span class="stat-label">SOLVED</span>
+              <span class="stat-value" id="p1-solved">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">SCORE</span>
+              <span class="stat-value highlight" id="p1-score">0000</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">MOVES</span>
+              <span class="stat-value" id="p1-moves">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="player-panel-body">
+          <!-- P1 Inventory Tray Palette (LEFT SIDE) -->
+          <div class="inventory-tray-wrapper tray-left">
+            <div class="tray-title">P1 TRAY</div>
+            <div class="inventory-tray" id="p1-inventory-tray">
+              <!-- Dynamically rendered tile slots -->
+            </div>
+          </div>
+
+          <!-- Canvas Container P1 -->
+          <div class="canvas-wrapper" id="p1-canvas-container">
+            <canvas id="p1-canvas"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- PLAYER 2 (AGI SOLVER) SCREEN -->
+      <section class="player-panel" id="panel-p2">
+        <div class="panel-header">
+          <div class="player-identity">
+            <span class="player-tag tag-p2">P2</span>
+            <div class="player-info">
+              <h2 class="player-name" id="p2-title">QUANTUM CORE AGI</h2>
+              <span class="player-sub" id="p2-sub">Constraint Solver</span>
+            </div>
+          </div>
+
+          <!-- Integrated Header Center Status -->
+          <div class="header-center-status">
+            <div class="level-indicator" id="p2-level-tag">STAGE 01 // PCB #84920</div>
+            <div class="status-pulse-bar">
+              <span class="pulse-label">INTEGRITY</span>
+              <div class="progress-track"><div class="progress-fill fill-ai" id="p2-progress-fill" style="width: 0%"></div></div>
+              <span class="pulse-percent" id="p2-progress-pct">0%</span>
+            </div>
+          </div>
+
+          <div class="player-stats">
+            <div class="stat-box">
+              <span class="stat-label">SOLVED</span>
+              <span class="stat-value" id="p2-solved">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">SCORE</span>
+              <span class="stat-value highlight-ai" id="p2-score">0000</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">MOVES</span>
+              <span class="stat-value" id="p2-moves">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">SPEED</span>
+              <span class="stat-value" id="p2-speed">120 ms</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="player-panel-body">
+          <!-- Canvas Container P2 -->
+          <div class="canvas-wrapper" id="p2-canvas-container">
+            <canvas id="p2-canvas"></canvas>
+
+            <!-- Live AI Telemetry Console Overlay -->
+            <div class="ai-telemetry-overlay" id="ai-log-overlay">
+              <div class="telemetry-header">AI SOLVER REASONING STREAM</div>
+              <div class="telemetry-log-content" id="ai-log-content">
+                <div>[SYSTEM] Node Navigator AI Solver initialized. Awaiting match start...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- P2 Inventory Tray Palette (RIGHT SIDE) -->
+          <div class="inventory-tray-wrapper tray-right">
+            <div class="tray-title">AI TRAY</div>
+            <div class="inventory-tray" id="p2-inventory-tray">
+              <!-- Dynamically rendered tile slots -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Game Controls / Input Help Footer -->
+    <footer class="controls-footer">
+      <div class="control-tip"><span class="key-cap">TAP TRAY</span> Select piece on tray, then tap board slot to place/swap</div>
+      <div class="control-tip"><span class="key-cap">TAP BOARD</span> Tap placed piece to rotate 90° CW | Right-Click to remove to tray</div>
+      <div class="control-tip"><span class="key-cap">KEYBOARD</span> Keys 1-6 = Select Tray | WASD = Board Cursor | Space = Place/Rotate</div>
+    </footer>
+
+    <!-- SLIDE-OUT MATCH SETUP DRAWER -->
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+    <aside class="setup-drawer" id="setup-drawer">
+      <div class="drawer-header">
+        <h2>⚙ MATCH CONFIGURATION</h2>
+        <button class="btn-close-drawer" id="btn-close-drawer">✕</button>
+      </div>
+
+      <div class="drawer-body">
+        <!-- AI Profile Selection -->
+        <div class="config-section">
+          <span class="config-section-title">AI SOLVER PROFILE</span>
+          <select id="ai-speed-select">
+            <option value="script-kiddie">Script Kiddie (1400ms - Slow)</option>
+            <option value="sysadmin">SysAdmin Daemon (500ms - Medium)</option>
+            <option value="quantum" selected>Quantum Core AGI (120ms - Fast)</option>
+            <option value="overclocked">Overclocked AGI (35ms - Ludicrous)</option>
+            <option value="human2">Player 2 (Human Manual)</option>
+          </select>
+        </div>
+
+        <!-- Sprint Time Duration -->
+        <div class="config-section">
+          <span class="config-section-title">SPRINT DURATION</span>
+          <div class="segmented-control" id="sprint-time-pills">
+            <button class="segmented-btn" data-value="60">60s</button>
+            <button class="segmented-btn active" data-value="120">120s</button>
+            <button class="segmented-btn" data-value="180">180s</button>
+            <button class="segmented-btn" data-value="300">300s</button>
+            <button class="segmented-btn" data-value="0">Endless</button>
+          </div>
+        </div>
+
+        <!-- Circuit Target Mode -->
+        <div class="config-section">
+          <span class="config-section-title">CIRCUIT TARGET MODE</span>
+          <div class="segmented-control" id="target-mode-pills">
+            <button class="segmented-btn active" data-value="single">1 Target</button>
+            <button class="segmented-btn" data-value="dual">2 Targets</button>
+            <button class="segmented-btn" data-value="multi">3 Targets</button>
+            <button class="segmented-btn" data-value="progressive">Escalate</button>
+          </div>
+        </div>
+
+        <!-- Modifiers Master & Sub Toggles -->
+        <div class="config-section">
+          <span class="config-section-title">COMPONENT MODIFIERS</span>
+          
+          <div class="toggle-item">
+            <div class="toggle-label-wrap">
+              <span class="toggle-name">Master Modifiers Toggle</span>
+              <span class="toggle-desc">Enable advanced PCB component hazards</span>
+            </div>
+            <label class="switch-toggle">
+              <input type="checkbox" id="toggle-mod-master">
+              <span class="slider-knob"></span>
+            </label>
+          </div>
+
+          <div class="toggle-item" id="mod-sub-voltage">
+            <div class="toggle-label-wrap">
+              <span class="toggle-name">⚡ Voltage Matching (+5V / +12V)</span>
+              <span class="toggle-desc">Requires step-up transformers for target voltage</span>
+            </div>
+            <label class="switch-toggle">
+              <input type="checkbox" id="toggle-mod-voltage">
+              <span class="slider-knob"></span>
+            </label>
+          </div>
+
+          <div class="toggle-item" id="mod-sub-diode">
+            <div class="toggle-label-wrap">
+              <span class="toggle-name">➡️ Diode Directional Gates</span>
+              <span class="toggle-desc">One-way current valves preventing reverse flow</span>
+            </div>
+            <label class="switch-toggle">
+              <input type="checkbox" id="toggle-mod-diode">
+              <span class="slider-knob"></span>
+            </label>
+          </div>
+
+          <div class="toggle-item" id="mod-sub-logic">
+            <div class="toggle-label-wrap">
+              <span class="toggle-name">🔀 Logic AND / OR Conduits</span>
+              <span class="toggle-desc">Requires multi-port signal convergence</span>
+            </div>
+            <label class="switch-toggle">
+              <input type="checkbox" id="toggle-mod-logic">
+              <span class="slider-knob"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="drawer-footer">
+        <button id="btn-lock-setup" class="btn btn-primary btn-lock-setup">
+          ▶ LOCK IN SETUP & START
+        </button>
+      </div>
+    </aside>
+
+    <!-- Node Navigator Results Modal -->
+    <div class="modal-backdrop" id="results-modal" style="display: none;">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="winner-banner">NODE NAVIGATOR MATCH COMPLETE</h2>
+          <span class="modal-sub" id="winner-sub">HEAD-TO-HEAD CIRCUIT REPAIR</span>
+        </div>
+
+        <div class="benchmark-summary">
+          <div class="summary-col col-p1">
+            <h3>HUMAN OPERATOR</h3>
+            <div class="summary-stat-row">
+              <span>Circuits Restored:</span>
+              <strong id="res-p1-solved">0</strong>
+            </div>
+            <div class="summary-stat-row">
+              <span>Total Score:</span>
+              <strong id="res-p1-score">0</strong>
+            </div>
+            <div class="summary-stat-row">
+              <span>Total Actions:</span>
+              <span id="res-p1-moves">0</span>
+            </div>
+            <div class="summary-stat-row">
+              <span>Avg Repair Time:</span>
+              <span id="res-p1-avg">0.0s</span>
+            </div>
+          </div>
+
+          <div class="summary-vs">
+            <div class="vs-circle">VS</div>
+          </div>
+
+          <div class="summary-col col-p2">
+            <h3 id="res-p2-name">QUANTUM CORE AGI</h3>
+            <div class="summary-stat-row">
+              <span>Circuits Restored:</span>
+              <strong id="res-p2-solved">0</strong>
+            </div>
+            <div class="summary-stat-row">
+              <span>Total Score:</span>
+              <strong id="res-p2-score">0</strong>
+            </div>
+            <div class="summary-stat-row">
+              <span>Total Actions:</span>
+              <span id="res-p2-moves">0</span>
+            </div>
+            <div class="summary-stat-row">
+              <span>Solve Velocity:</span>
+              <span id="res-p2-speed">0 ms</span>
+            </div>
+            <div class="summary-stat-row">
+              <span>Avg Repair Time:</span>
+              <span id="res-p2-avg">0.0s</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="delta-analysis" id="delta-analysis-text">
+          AI completed circuit repairs with optimal tile placements.
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-restart" class="btn btn-primary btn-lg">RESTART MATCH</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
