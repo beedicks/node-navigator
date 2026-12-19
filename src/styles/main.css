@@ -859,3 +859,14 @@ input:checked + .slider-knob:before {
   letter-spacing: 1px;
 }
 
+
+/* Phones and narrow portrait screens: stack the two boards instead of
+   squeezing them side by side, and compact the header. */
+@media (max-width: 760px) and (orientation: portrait) {
+  html, body { height: auto; min-height: 100vh; overflow-y: auto; }
+  #app { height: auto; }
+  .hud-header { height: auto; min-height: 56px; flex-wrap: wrap; flex-shrink: 0; gap: 6px; padding: 6px 10px; }
+  .split-viewport { flex-direction: column; height: auto; min-height: calc(100vh - 120px); }
+  .player-panel { flex: none; height: 46vh; }
+  .panel-header { height: auto; flex-wrap: wrap; gap: 4px; padding: 6px 10px; }
+}
