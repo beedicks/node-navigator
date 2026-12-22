@@ -319,6 +319,7 @@ class NodeNavigatorApp {
 
     this.loadStageForP1(1);
     this.loadStageForP2(1);
+    if (this.sessionState !== 'RUNNING') return;
 
     if (this.timerInterval) clearInterval(this.timerInterval);
     if (this.matchConfig.sprintDuration > 0) {
@@ -367,9 +368,18 @@ class NodeNavigatorApp {
     }
   }
 
+  retryBoard() {
+    this.sessionState = 'IDLE';
+    this.inputP1.isEnabled = this.inputP2.isEnabled = false;
+    clearInterval(this.timerInterval);
+    this.aiSolver.stop();
+    if (this.dom.btnStart) this.dom.btnStart.textContent = 'BOARD UNAVAILABLE • RETRY MATCH';
+  }
+
   loadStageForP1(stageIndex) {
     this.p1.stageIndex = stageIndex;
     this.p1.board = CircuitGenerator.generateBoard(stageIndex, this.matchSeed, this.matchConfig);
+    if (!this.p1.board) return this.retryBoard();
 
     const status = SignalPathFinder.evaluateConnectivity(this.p1.board);
     this.p1.progressPct = status.completionPct;
@@ -382,6 +392,7 @@ class NodeNavigatorApp {
   loadStageForP2(stageIndex) {
     this.p2.stageIndex = stageIndex;
     this.p2.board = CircuitGenerator.generateBoard(stageIndex, this.matchSeed, this.matchConfig);
+    if (!this.p2.board) return this.retryBoard();
 
     const status = SignalPathFinder.evaluateConnectivity(this.p2.board);
     this.p2.progressPct = status.completionPct;

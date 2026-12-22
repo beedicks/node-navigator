@@ -21,10 +21,9 @@ export class CircuitGenerator {
    * 3. Configurable target counts & grid dimensions
    */
   static generateBoard(stageIndex, seed, matchConfig = null) {
-    let attempt = 0;
-    while (attempt < 100) {
-      attempt++;
-      const boardSeed = seed * 10007 + stageIndex * 9973 + attempt * 101;
+    const retries = 100;
+    for (let attempt = 1; attempt <= retries + 1; attempt++) {
+      const boardSeed = attempt > retries ? seed : seed * 10007 + stageIndex * 9973 + attempt * 101;
       const board = CircuitGenerator._attemptGenerate(stageIndex, boardSeed, matchConfig);
 
       if (board) {
@@ -61,8 +60,8 @@ export class CircuitGenerator {
         }
       }
     }
-    // Fallback simple board if attempts cap
-    return CircuitGenerator._attemptGenerate(stageIndex, seed, null);
+    // The final seed must pass the same checks as every other candidate.
+    return null;
   }
 
   static _attemptGenerate(stageIndex, boardSeed, matchConfig = null) {
@@ -97,13 +96,21 @@ export class CircuitGenerator {
     board.targetPositions = potentialTargets.slice(0, targetCount);
     board.targetPos = board.targetPositions[0];
 
-    // Generate path to primary target
+    // Reserve the top edge for T2 and the left branch below row 2 for T3.
     let curr = { row: 0, col: 0 };
     const path = [curr];
     const visited = new Set([`0,0`]);
 
     let steps = 0;
     const primaryTarget = board.targetPos;
+
+    if (targetCount > 1) {
+      for (const cell of [{row:1,col:0}, {row:2,col:0}, {row:2,col:1}]) {
+        curr = cell;
+        path.push(cell);
+        visited.add(cell.row + ',' + cell.col);
+      }
+    }
 
     while ((curr.row !== primaryTarget.row || curr.col !== primaryTarget.col) && steps < 40) {
       steps++;
@@ -114,6 +121,7 @@ export class CircuitGenerator {
         const nc = curr.col + off.col;
         const nid = `${nr},${nc}`;
 
+        if (targetCount > 1 && (nr < curr.row || nc < curr.col)) continue;
         if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && !visited.has(nid)) {
           const dist = Math.abs(nr - primaryTarget.row) + Math.abs(nc - primaryTarget.col);
           candidates.push({ d, nr, nc, nid, dist });
@@ -140,7 +148,7 @@ export class CircuitGenerator {
       row: 0,
       col: 0,
       type: TILE_TYPES.POWER_SOURCE,
-      baseMask: 1 << startNextDir,
+      baseMask: (1 << startNextDir) | (targetCount > 1 ? 1 : 0),
       rotation: 0,
       isLocked: true,
       voltage: 5
@@ -173,7 +181,7 @@ export class CircuitGenerator {
 
       const inDir = getDirBetween(prev, me);
       const outDir = getDirBetween(me, next);
-      const neededMask = (1 << getOppositeDir(inDir)) | (1 << outDir);
+      let neededMask = (1 << getOppositeDir(inDir)) | (1 << outDir);
 
       let type = TILE_TYPES.STRAIGHT;
       let baseMask = TILE_CONFIGS[TILE_TYPES.STRAIGHT].baseMask;
@@ -183,8 +191,13 @@ export class CircuitGenerator {
         baseMask = TILE_CONFIGS[TILE_TYPES.CORNER_90].baseMask;
       }
 
-      // Step-Up Transformer modifier placement
-      if (isVoltageEnabled && i === Math.floor(path.length / 2)) {
+      if (targetCount === 3 && i === 2) {
+        neededMask |= 1 << 1; // south to T3
+        type = TILE_TYPES.T_JUNCTION;
+        baseMask = TILE_CONFIGS[type].baseMask;
+      }
+      // Step up before the split so T1 and T3 share the transformer.
+      if (isVoltageEnabled && i === (targetCount > 1 ? 1 : Math.floor(path.length / 2))) {
         type = TILE_TYPES.TRANSFORMER_STEP_UP;
         baseMask = TILE_CONFIGS[TILE_TYPES.TRANSFORMER_STEP_UP].baseMask;
       }
@@ -206,6 +219,25 @@ export class CircuitGenerator {
         baseMask,
         solutionRotation: solutionRot
       });
+    }
+
+    for (const target of board.targetPositions.slice(1)) {
+      const horizontal = target.row === 0;
+      const length = horizontal ? target.col : target.row;
+      for (let step = horizontal ? 1 : 3; step < length; step++) {
+        const row = horizontal ? 0 : step;
+        const col = horizontal ? step : 0;
+        visited.add(row + ',' + col);
+        pathSolutionNodes.push({
+          row, col, type: TILE_TYPES.STRAIGHT,
+          baseMask: TILE_CONFIGS[TILE_TYPES.STRAIGHT].baseMask,
+          solutionRotation: horizontal ? 0 : 1
+        });
+      }
+      board.setTile(target.row, target.col, new CircuitTile({
+        ...target, type: TILE_TYPES.TARGET_OUTPUT, isLocked: true,
+        baseMask: horizontal ? 1 << 2 : 1 << 3
+      }));
     }
 
     const inventoryTray = [];
